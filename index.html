@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[OTMUA] Original Twisted Metal — Модпак x___KAPELAN___x</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Russo+One&display=swap');
+
+    :root {
+      --fire-1: #ff5a1f;
+      --fire-2: #ff9d2e;
+      --metal-border: rgba(255, 118, 42, 0.35);
+      --glass-bg: rgba(11, 13, 17, 0.76);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #07080a;
+      color: #f3f4f6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Russo One', 'Inter', sans-serif; letter-spacing: 0.04em; }
+
+    /* Looped Fullscreen Background Video */
+    #bgVideo {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      filter: brightness(0.45) contrast(1.08) saturate(1.1);
+      pointer-events: none;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(255, 90, 31, 0.14), transparent 55%),
+        linear-gradient(180deg, rgba(6, 7, 10, 0.62) 0%, rgba(6, 7, 10, 0.42) 45%, rgba(6, 7, 10, 0.86) 100%);
+      pointer-events: none;
+    }
+
+    #sparksCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Full 10s Video Splash Overlay */
+    #splashOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #050608;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    #splashOverlay.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #splashVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .splash-hud {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding: 24px 20px 30px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 30%, transparent 72%, rgba(0,0,0,0.72) 100%);
+    }
+    .splash-letter {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(-22px) scale(1.3);
+      filter: blur(5px);
+      animation: letterDrop 0.45s cubic-bezier(0.2, 0.9, 0.2, 1.1) forwards;
+      text-shadow: 0 0 22px rgba(255, 98, 30, 0.95), 0 4px 16px #000;
+    }
+    @keyframes letterDrop {
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    /* Glass Panels */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      border: 1px solid var(--metal-border);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .fire-btn {
+      background: linear-gradient(135deg, #ff4b1f 0%, #ff8c1a 100%);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 90, 31, 0.38);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .fire-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(255, 118, 42, 0.65);
+      filter: brightness(1.06);
+    }
+    .fire-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .metal-btn {
+      background: rgba(24, 28, 36, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+    .metal-btn:hover {
+      border-color: rgba(255, 128, 48, 0.7);
+      background: rgba(44, 34, 28, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .cat-tab {
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(18, 21, 28, 0.76);
+    }
+    .cat-tab:hover { border-color: rgba(255, 118, 42, 0.55); }
+    .cat-tab.active {
+      background: linear-gradient(135deg, rgba(255, 75, 31, 0.3), rgba(255, 140, 26, 0.18));
+      border-color: rgba(255, 128, 48, 0.9);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 90, 31, 0.28);
+    }
+
+    .mod-row {
+      transition: all 0.18s ease;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(14, 17, 23, 0.78);
+    }
+    .mod-row:hover, .mod-row.focused {
+      border-color: rgba(255, 118, 42, 0.75);
+      background: rgba(40, 26, 18, 0.86);
+      transform: translateX(4px);
+    }
+    .mod-row.selected {
+      border-color: rgba(255, 140, 26, 0.8);
+      box-shadow: inset 3px 0 0 #ff6a1a;
+    }
+
+    .preview-animate {
+      animation: previewSlide 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes previewSlide {
+      from { opacity: 0.25; transform: translateX(12px) scale(0.985); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    .step-pill.active {
+      color: #ff9d2e;
+      border-color: rgba(255, 140, 26, 0.82);
+      background: rgba(255, 90, 31, 0.18);
+    }
+
+    .logo-ring {
+      border: 2px solid rgba(255, 125, 42, 0.8);
+      box-shadow: 0 0 18px rgba(255, 90, 31, 0.45);
+    }
+
+    .progress-bar-glow {
+      background: linear-gradient(90deg, #ff4500, #ff8c1a, #ffd066);
+      box-shadow: 0 0 18px rgba(255, 110, 30, 0.8);
+      transition: width 0.25s ease;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 flex items-center justify-center">
+  <!-- LOOPED BACKGROUND VIDEO -->
+  <video id="bgVideo" src="assets/intro.mp4" autoplay loop muted playsinline></video>
+  <div class="bg-vignette"></div>
+  <canvas id="sparksCanvas"></canvas>
+
+  <!-- 10-SECOND VIDEO SPLASH SCREEN -->
+  <div id="splashOverlay">
+    <video id="splashVideo" src="assets/intro.mp4" autoplay muted playsinline></video>
+    <div class="splash-hud">
+      <div class="flex items-center justify-between w-full max-w-5xl">
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-black/60 border border-orange-500/50 text-orange-300">
+          [OTMUA] ORIGINAL TWISTED METAL
+        </span>
+        <span id="splashTimerBadge" class="text-xs font-mono px-3 py-1 rounded-full bg-black/65 border border-white/20 text-white">
+          Інтро: 10с
+        </span>
+      </div>
+
+      <div class="flex flex-col items-center gap-3 w-full max-w-3xl">
+        <div id="splashTitle" class="font-display text-2xl sm:text-4xl text-orange-400 tracking-wider text-center"></div>
+        <div class="flex items-center gap-2.5 flex-wrap justify-center">
+          <button id="splashSoundBtn" class="metal-btn text-xs text-orange-200 px-4 py-1.5 rounded-full">
+            🔇 Увімкнути звук
+          </button>
+          <button id="skipSplashBtn" class="fire-btn text-xs font-semibold px-5 py-1.5 rounded-full">
+            Пропустити інтро →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden glass-panel rounded-xl px-4 py-2.5 text-sm text-orange-200 border border-orange-500/60"></div>
+
+  <!-- UPDATE MODAL -->
+  <div id="updateModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-orange-500/60">
+      <div class="flex items-center gap-3 mb-3">
+        <img src="assets/logo.jpg" alt="Logo" class="w-12 h-12 rounded-full logo-ring object-cover" />
+        <div>
+          <h3 class="font-display text-lg text-white">Доступно оновлення!</h3>
+          <p class="text-xs text-orange-300">GitHub Releases • v1.0.1 (WoT 2.4.2.2)</p>
+        </div>
+      </div>
+      <p class="text-sm text-gray-200 leading-relaxed mb-4">
+        Додано перевірку оновлення через <code>version.json</code>. Старий <code>.exe</code> оновиться автоматично прямо на місці без втрати ярлика на робочому столі.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="closeUpdateBtn" class="metal-btn px-4 py-2 rounded-lg text-sm">Пізніше</button>
+        <button id="applyUpdateBtn" class="fire-btn px-4 py-2 rounded-lg text-sm font-semibold">Оновити зараз</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN INSTALLER WINDOW -->
+  <div class="relative z-10 glass-panel rounded-2xl w-full max-w-5xl overflow-hidden flex flex-col min-h-[620px]">
+    <!-- HEADER -->
+    <header class="px-4 sm:px-6 py-3 bg-black/45 border-b border-orange-500/25 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo.jpg" alt="x___KAPELAN___x" class="w-11 h-11 rounded-full logo-ring object-cover" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-base sm:text-lg text-white leading-none">ORIGINAL TWISTED METAL</h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-600/30 border border-orange-500/50 text-orange-300">[OTMUA]</span>
+          </div>
+          <p class="text-[11px] text-gray-300 mt-1">Модпак <span class="text-orange-300 font-semibold">x___KAPELAN___x</span> • База WGMods • WoT 2.4.2.2</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="toggleBgVideoBtn" class="metal-btn text-xs px-3 py-1.5 rounded-lg text-gray-200">⏸ Фон</button>
+        <button id="replaySplashBtn" class="metal-btn text-xs px-3 py-1.5 rounded-lg text-gray-200">▶ Інтро (10с)</button>
+        <button id="checkUpdateBtn" class="metal-btn text-xs px-3 py-1.5 rounded-lg text-orange-200">↻ Оновлення</button>
+      </div>
+    </header>
+
+    <!-- STEP BAR & PRESETS -->
+    <div class="px-4 sm:px-6 py-2.5 bg-black/30 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button data-step="1" class="step-pill active text-xs px-2.5 py-1 rounded-full border border-white/15 text-gray-300">1. Угода</button>
+        <button data-step="2" class="step-pill text-xs px-2.5 py-1 rounded-full border border-white/15 text-gray-300">2. Папка та очистка</button>
+        <button data-step="3" class="step-pill text-xs px-2.5 py-1 rounded-full border border-white/15 text-gray-300">3. Вибір модів</button>
+        <button data-step="4" class="step-pill text-xs px-2.5 py-1 rounded-full border border-white/15 text-gray-300">4. Встановлення</button>
+      </div>
+
+      <div id="presetBar" class="flex items-center gap-1.5 flex-wrap">
+        <button id="presetKapelan" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-orange-600/25 border border-orange-500/60 text-orange-200 hover:bg-orange-600/40 transition">
+          ⚡ Збірка Капеллана
+        </button>
+        <button id="presetBeginner" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-600/15 border border-amber-500/40 text-amber-200 hover:bg-amber-600/30 transition">
+          🎯 База новачка
+        </button>
+        <button id="presetClear" class="text-[11px] px-2.5 py-1 rounded-lg metal-btn text-gray-300">
+          Скинути
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
+      <!-- STEP 1: LICENSE -->
+      <section id="step1" class="max-w-3xl mx-auto">
+        <h2 class="font-display text-xl text-orange-300 mb-3">Умови використання модпаку</h2>
+        <div class="rounded-xl bg-black/50 border border-white/10 p-4 sm:p-5 text-sm text-gray-200 leading-relaxed space-y-3 max-h-72 overflow-y-auto">
+          <p><strong>1. Походження модифікацій:</strong> усі моди, що входять до цієї збірки, узяті з офіційного порталу <strong>WGMods (wgmods.net)</strong> та відповідають Політиці чесної гри (<em>Fair Play Policy</em>) компанії Wargaming.</p>
+          <p><strong>2. Авторські права:</strong> автор збірки (<strong>x___KAPELAN___x</strong>, клан <strong>[OTMUA] Original Twisted Metal</strong>) не претендує на авторство сторонніх модифікацій. Усі права на конкретні приціли, конфіги та озвучки належать їхнім безпосереднім розробникам. Інсталлятор виконує лише функцію зручного дизайну, систематизації та встановлення.</p>
+          <p><strong>3. Оновлення через GitHub:</strong> інсталлятор завантажує список модів (<code>manifest.json</code>) та вибрані архіви безпосередньо з відкритого репозиторію GitHub.</p>
+          <p><strong>4. Відповідальність:</strong> встановлення модифікацій здійснюється добровільно. Перед інсталяцією закрийте клієнт World of Tanks.</p>
+        </div>
+
+        <label class="mt-4 flex items-center gap-3 cursor-pointer select-none p-3 rounded-xl bg-black/35 border border-orange-500/30 hover:border-orange-400/60 transition">
+          <input id="acceptLicense" type="checkbox" checked class="w-4 h-4 accent-orange-500" />
+          <span class="text-sm text-gray-100">Я погоджуюсь з умовами та хочу продовжити встановлення модпаку <strong>[OTMUA]</strong></span>
+        </label>
+      </section>
+
+      <!-- STEP 2: WOT FOLDER & CLEANUP -->
+      <section id="step2" class="hidden max-w-3xl mx-auto space-y-5">
+        <div>
+          <h2 class="font-display text-xl text-orange-300 mb-2">Папка World of Tanks</h2>
+          <p class="text-xs text-gray-300 mb-3">Вкажіть шлях до клієнта або використайте автопошук.</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="wotPathInput" type="text" value="B:\World_of_Tanks_EU"
+              class="flex-1 rounded-xl bg-black/55 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+            <button id="autoDetectBtn" class="metal-btn px-4 py-2.5 rounded-xl text-sm text-orange-200 whitespace-nowrap">
+              Автопошук
+            </button>
+          </div>
+          <div id="pathStatus" class="text-xs text-emerald-400 mt-1.5">✔ Клієнт знайдено • Версія патчу: 2.4.2.2</div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-semibold text-gray-200 mb-2.5">Очистка перед встановленням</h3>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-black/45 border border-white/10 hover:border-orange-500/40 cursor-pointer">
+              <input id="optCleanMods" type="checkbox" checked class="mt-1 accent-orange-500" />
+              <div>
+                <div class="text-sm font-medium text-white">Видалити старі моди</div>
+                <div class="text-[11px] text-gray-400">Очищає вміст <code>mods\</code> та <code>res_mods\</code></div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-black/45 border border-white/10 hover:border-orange-500/40 cursor-pointer">
+              <input id="optCleanCache" type="checkbox" checked class="mt-1 accent-orange-500" />
+              <div>
+                <div class="text-sm font-medium text-white">Очистити кеш гри</div>
+                <div class="text-[11px] text-gray-400">Безпечно — <code>preferences.xml</code> не чіпаємо</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-black/45 border border-white/10 hover:border-orange-500/40 cursor-pointer">
+              <input id="optCleanReplays" type="checkbox" class="mt-1 accent-orange-500" />
+              <div>
+                <div class="text-sm font-medium text-white">Видалити старі реплеї</div>
+                <div class="text-[11px] text-gray-400">Лише файли <code>*.wotreplay</code></div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-black/45 border border-white/10 hover:border-orange-500/40 cursor-pointer">
+              <input id="optSaveConfig" type="checkbox" checked class="mt-1 accent-orange-500" />
+              <div>
+                <div class="text-sm font-medium text-white">Зберегти вибір у %APPDATA%</div>
+                <div class="text-[11px] text-gray-400">При наступному оновленні галочки збережуться</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: MOD SELECTION (SPLIT VIEW) -->
+      <section id="step3" class="hidden space-y-4">
+        <div id="categoryTabs" class="flex flex-wrap gap-1.5"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <div class="md:col-span-5 space-y-2">
+            <div class="flex items-center justify-between text-xs text-gray-300 px-1">
+              <span id="catModeLabel">Оберіть моди</span>
+              <span id="selectedCountLabel" class="text-orange-300 font-semibold">Вибрано: 0</span>
+            </div>
+            <div id="modList" class="space-y-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="md:col-span-7">
+            <div id="previewCard" class="rounded-2xl bg-black/55 border border-orange-500/35 overflow-hidden p-4 sm:p-5 preview-animate">
+              <div class="relative rounded-xl overflow-hidden border border-white/10 mb-3.5 h-44 bg-gradient-to-br from-zinc-900 via-stone-900 to-orange-950 flex items-center justify-center">
+                <div id="previewVisual" class="w-full h-full flex items-center justify-center"></div>
+                <div id="previewBadges" class="absolute top-2.5 left-2.5 flex gap-1.5 flex-wrap"></div>
+                <div id="previewSize" class="absolute bottom-2.5 right-2.5 text-[11px] px-2 py-0.5 rounded bg-black/75 border border-white/15 text-gray-200"></div>
+              </div>
+
+              <h3 id="previewTitle" class="font-display text-lg text-white"></h3>
+              <p id="previewDesc" class="text-sm text-gray-300 leading-relaxed mt-1.5 min-h-[54px]"></p>
+
+              <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="text-gray-300">
+                  Автор: <span id="previewAuthor" class="text-orange-300 font-semibold"></span>
+                </div>
+                <div class="text-gray-400">
+                  Джерело: <span class="text-emerald-400">wgmods.net • Fair Play</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: INSTALL PROGRESS -->
+      <section id="step4" class="hidden max-w-2xl mx-auto py-4 space-y-4">
+        <div class="text-center">
+          <img src="assets/logo.jpg" alt="OTMUA" class="w-16 h-16 rounded-full logo-ring mx-auto mb-3 object-cover" />
+          <h2 id="installHeadline" class="font-display text-xl text-white">Готово до встановлення</h2>
+          <p class="text-xs text-gray-300 mt-1">Файли докачуються з GitHub Releases без зайвої графіки.</p>
+        </div>
+
+        <div class="rounded-full h-3.5 bg-black/60 border border-white/15 overflow-hidden">
+          <div id="progressBar" class="h-full progress-bar-glow" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-300">
+          <span id="progressTask">Очікування запуску...</span>
+          <span id="progressPct" class="text-orange-300 font-bold">0%</span>
+        </div>
+
+        <div id="installLog" class="rounded-xl bg-black/60 border border-white/10 p-3 text-xs font-mono text-gray-300 h-40 overflow-y-auto space-y-1"></div>
+
+        <div class="flex justify-center gap-3 pt-1">
+          <button id="startInstallBtn" class="fire-btn px-6 py-2.5 rounded-xl font-semibold text-sm">
+            Встановити вибрані моди
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="px-4 sm:px-6 py-3 bg-black/50 border-t border-white/10 flex items-center justify-between gap-3">
+      <button id="prevBtn" class="metal-btn px-4 py-2 rounded-xl text-sm text-gray-200 disabled:opacity-35" disabled>
+        ← Назад
+      </button>
+      <div class="text-[11px] text-gray-300 hidden sm:block">
+        Редагування модів: <code>manifest.json</code> • Клан <span class="text-orange-300 font-semibold">[OTMUA]</span>
+      </div>
+      <button id="nextBtn" class="fire-btn px-5 py-2 rounded-xl text-sm font-semibold">
+        Далі →
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK_MANIFEST = {
+      categories: [
+        { id: 'sights_sniper', title: 'Приціли', icon: '🎯', mode: 'single' },
+        { id: 'sights_arty', title: 'Арт-приціли', icon: '💣', mode: 'single' },
+        { id: 'hangar', title: 'Ангар', icon: '🏠', mode: 'multi' },
+        { id: 'stats_fps', title: 'Статистика / FPS', icon: '📊', mode: 'multi' },
+        { id: 'voice_ua', title: 'Озвучка UA', icon: '🎙️', mode: 'single' },
+        { id: 'sixth_sense', title: 'Лампа 6-го чуття', icon: '💡', mode: 'single' }
+      ],
+      mods: [
+        { id: 'overcross', cat: 'sights_sniper', name: 'Приціл OverCross', author: 'OverCross', size: '2.4 МБ', kapelan: true, beginner: true, accent: '#ff6a1a', kind: 'reticle', desc: 'Чіткий мінімалістичний снайперський та аркадний приціл без зайвого шуму.' },
+        { id: 'taipan', cat: 'sights_sniper', name: 'Приціл Taipan', author: 'Taipan', size: '3.1 МБ', kapelan: false, beginner: true, accent: '#38bdf8', kind: 'reticle', desc: 'Інформативний приціл із кольоровою індикацією пробиття броні.' },
+        { id: 'dispersion_reticle', cat: 'sights_sniper', name: 'Стабілізатор / Коло зведення', author: 'WGMods Community', size: '1.2 МБ', kapelan: true, beginner: true, accent: '#fbbf24', kind: 'reticle', desc: 'Показує реальне серверне коло розкиду снарядів під час руху та повороту башти.' },
+        { id: 'arty_pro', cat: 'sights_arty', name: 'Покращений арт-приціл', author: 'Taipan / OverCross', size: '1.8 МБ', kapelan: true, beginner: true, accent: '#f97316', kind: 'arty', desc: 'Зручна артилерійська сітка з точним часом польоту снаряда.' },
+        { id: 'hangar_clock', cat: 'hangar', name: 'Годинник в ангарі', author: 'WGMods Community', size: '0.4 МБ', kapelan: true, beginner: true, accent: '#fb923c', kind: 'hud', desc: 'Акуратний годинник і дата у верхній частині ангара.' },
+        { id: 'main_caliber', cat: 'hangar', name: 'Трекер «Основний калібр» і відміток', author: 'PMOD / XVM Team', size: '1.5 МБ', kapelan: true, beginner: true, accent: '#facc15', kind: 'hud', desc: 'Показує прогрес до «Основного калібру» та відміток на стволі.' },
+        { id: 'xvm_otmua', cat: 'stats_fps', name: 'XVM (Статистика + WN8)', author: 'XVM Team', size: '8.7 МБ', kapelan: true, beginner: true, accent: '#ff7a2e', kind: 'stats', desc: 'Статистика гравців, WN8, розширена мінікарта та маркери засвіту.' },
+        { id: 'pmod_fps', cat: 'stats_fps', name: 'PMOD + Tweaker (буст FPS)', author: 'PMOD Team', size: '4.6 МБ', kapelan: true, beginner: true, accent: '#22c55e', kind: 'fps', desc: 'Додатковий зум та відключення зайвих ефектів для стабільного FPS.' },
+        { id: 'voice_ua_full', cat: 'voice_ua', name: 'Повна українська озвучка екіпажу', author: 'UA Community (wgmods.net)', size: '48.2 МБ (сервер)', kapelan: true, beginner: true, accent: '#3b82f6', kind: 'voice', desc: 'Повний український дубляж екіпажу. Скачується з GitHub Releases при виборі.' },
+        { id: 'lamp_ua_otmua', cat: 'sixth_sense', name: 'Українська лампа 6-го чуття + звук', author: 'OTMUA / UA Mods', size: '2.9 МБ (сервер)', kapelan: true, beginner: true, accent: '#eab308', kind: 'lamp', desc: 'Яскрава іконка засвіту та українське голосове сповіщення (включно з артою).' }
+      ]
+    };
+
+    let CATEGORIES = FALLBACK_MANIFEST.categories;
+    let MODS = FALLBACK_MANIFEST.mods;
+    let currentStep = 1;
+    let activeCat = 'sights_sniper';
+    let focusedModId = 'overcross';
+    let selectedIds = new Set();
+    let installTimer = null;
+    let splashInterval = null;
+
+    async function loadManifest() {
+      try {
+        const res = await fetch('manifest.json');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.categories) && Array.isArray(data.mods)) {
+            CATEGORIES = data.categories;
+            MODS = data.mods;
+            activeCat = CATEGORIES[0]?.id || activeCat;
+            focusedModId = MODS[0]?.id || focusedModId;
+          }
+        }
+      } catch (e) {
+        // file:// fallback already loaded
+      }
+      loadSaved();
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem('otmua_modpack_cfg');
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (Array.isArray(d.selected)) selectedIds = new Set(d.selected);
+          if (d.path) document.getElementById('wotPathInput').value = d.path;
+          return;
+        }
+      } catch (e) {}
+      applyPreset('kapelan', false);
+    }
+
+    function saveConfig() {
+      if (!document.getElementById('optSaveConfig').checked) return;
+      try {
+        localStorage.setItem('otmua_modpack_cfg', JSON.stringify({
+          selected: Array.from(selectedIds),
+          path: document.getElementById('wotPathInput').value
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function applyPreset(type, notify = true) {
+      selectedIds.clear();
+      if (type === 'kapelan' || type === 'beginner') {
+        const key = type === 'kapelan' ? 'kapelan' : 'beginner';
+        MODS.filter(m => m[key]).forEach(m => {
+          const cat = CATEGORIES.find(c => c.id === m.cat);
+          if (cat && cat.mode === 'single') {
+            if (!Array.from(selectedIds).some(id => MODS.find(x => x.id === id)?.cat === m.cat)) {
+              selectedIds.add(m.id);
+            }
+          } else {
+            selectedIds.add(m.id);
+          }
+        });
+        if (notify) showToast(type === 'kapelan' ? '⚡ Застосовано пресет x___KAPELAN___x' : '🎯 Застосовано базу для новачка');
+      } else if (notify) {
+        showToast('↺ Вибір скинуто');
+      }
+      saveConfig();
+      renderModList();
+      updateCount();
+    }
+
+    function updateCount() {
+      document.getElementById('selectedCountLabel').textContent = `Вибрано: ${selectedIds.size}`;
+    }
+
+    function goToStep(step) {
+      if (step > 1 && !document.getElementById('acceptLicense').checked) {
+        showToast('Спочатку погодьтесь з умовами угоди');
+        return;
+      }
+      currentStep = step;
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById('step' + n).classList.toggle('hidden', n !== step);
+      });
+      document.querySelectorAll('.step-pill').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === step);
+      });
+      document.getElementById('prevBtn').disabled = step === 1;
+      document.getElementById('nextBtn').textContent = step === 4 ? 'Готово' : 'Далі →';
+      document.getElementById('nextBtn').disabled = step === 4;
+      document.getElementById('presetBar').style.opacity = step === 3 ? '1' : '0.45';
+      if (step === 3) {
+        renderCategoryTabs();
+        renderModList();
+        renderPreview(focusedModId);
+      }
+      if (step === 4) {
+        document.getElementById('installLog').innerHTML =
+          `<div>• Вибрано модів: <span class="text-orange-300">${selectedIds.size}</span></div>` +
+          `<div>• Папка гри: <span class="text-white">${document.getElementById('wotPathInput').value}</span></div>` +
+          `<div>• Натисніть «Встановити вибрані моди» для демонстрації прогресу.</div>`;
+      }
+    }
+
+    function renderCategoryTabs() {
+      const wrap = document.getElementById('categoryTabs');
+      wrap.innerHTML = CATEGORIES.map(c => {
+        const count = MODS.filter(m => m.cat === c.id && selectedIds.has(m.id)).length;
+        return `<button data-cat="${c.id}" class="cat-tab ${c.id === activeCat ? 'active' : ''} text-xs px-3 py-1.5 rounded-xl text-gray-200 flex items-center gap-1.5">
+          <span>${c.icon}</span><span>${c.title}</span>
+          ${count ? `<span class="text-[10px] px-1.5 rounded-full bg-orange-500/80 text-white font-bold">${count}</span>` : ''}
+        </button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          activeCat = b.dataset.cat;
+          const first = MODS.find(m => m.cat === activeCat);
+          if (first) focusedModId = first.id;
+          renderCategoryTabs();
+          renderModList();
+          renderPreview(focusedModId);
+        });
+      });
+    }
+
+    function renderModList() {
+      const cat = CATEGORIES.find(c => c.id === activeCat);
+      if (!cat) return;
+      document.getElementById('catModeLabel').textContent =
+        cat.mode === 'single' ? 'Оберіть 1 варіант (без конфліктів)' : 'Можна обрати кілька';
+      const items = MODS.filter(m => m.cat === activeCat);
+      const listEl = document.getElementById('modList');
+      listEl.innerHTML = items.map(m => {
+        const checked = selectedIds.has(m.id);
+        const inputType = cat.mode === 'single' ? 'radio' : 'checkbox';
+        return `<div data-mod="${m.id}" class="mod-row ${checked ? 'selected' : ''} ${m.id === focusedModId ? 'focused' : ''} rounded-xl p-3 cursor-pointer flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="${inputType}" name="cat_${cat.id}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-orange-500 shrink-0 pointer-events-none" />
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white truncate">${m.name}</div>
+              <div class="text-[11px] text-gray-400 truncate">Автор: ${m.author}</div>
+            </div>
+          </div>
+          <span class="text-[10px] text-orange-300/90 whitespace-nowrap">${m.size}</span>
+        </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('.mod-row').forEach(row => {
+        row.addEventListener('mouseenter', () => {
+          focusedModId = row.dataset.mod;
+          listEl.querySelectorAll('.mod-row').forEach(r => r.classList.toggle('focused', r.dataset.mod === focusedModId));
+          renderPreview(focusedModId);
+        });
+        row.addEventListener('click', () => {
+          const id = row.dataset.mod;
+          if (cat.mode === 'single') {
+            MODS.filter(x => x.cat === activeCat).forEach(x => selectedIds.delete(x.id));
+            selectedIds.add(id);
+          } else {
+            if (selectedIds.has(id)) selectedIds.delete(id);
+            else selectedIds.add(id);
+          }
+          focusedModId = id;
+          saveConfig();
+          renderCategoryTabs();
+          renderModList();
+          renderPreview(focusedModId);
+          updateCount();
+        });
+      });
+      updateCount();
+    }
+
+    function svgPreview(mod) {
+      const c = mod.accent || '#ff6a1a';
+      if (mod.kind === 'reticle') {
+        return `<svg viewBox="0 0 260 120" class="w-56 h-28 drop-shadow">
+          <circle cx="130" cy="60" r="44" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="10 6" opacity="0.9"/>
+          <circle cx="130" cy="60" r="22" fill="none" stroke="${c}" stroke-width="1.5" opacity="0.65"/>
+          <line x1="70" y1="60" x2="112" y2="60" stroke="${c}" stroke-width="2"/>
+          <line x1="148" y1="60" x2="190" y2="60" stroke="${c}" stroke-width="2"/>
+          <line x1="130" y1="12" x2="130" y2="42" stroke="${c}" stroke-width="2"/>
+          <line x1="130" y1="78" x2="130" y2="108" stroke="${c}" stroke-width="2"/>
+          <circle cx="130" cy="60" r="3" fill="#fff"/>
+        </svg>`;
+      }
+      if (mod.kind === 'arty') {
+        return `<svg viewBox="0 0 260 120" class="w-56 h-28">
+          <ellipse cx="130" cy="62" rx="68" ry="38" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="6 4"/>
+          <line x1="50" y1="62" x2="210" y2="62" stroke="${c}" stroke-width="1.5" opacity="0.6"/>
+          <line x1="130" y1="16" x2="130" y2="108" stroke="${c}" stroke-width="1.5" opacity="0.6"/>
+          <circle cx="130" cy="62" r="5" fill="${c}"/>
+        </svg>`;
+      }
+      if (mod.kind === 'lamp') {
+        return `<svg viewBox="0 0 260 120" class="w-56 h-28">
+          <circle cx="130" cy="60" r="36" fill="${c}" opacity="0.22"/>
+          <circle cx="130" cy="60" r="24" fill="none" stroke="${c}" stroke-width="3"/>
+          <text x="130" y="67" text-anchor="middle" fill="#fff" font-size="24">⚡</text>
+          <text x="130" y="108" text-anchor="middle" fill="${c}" font-size="12" font-weight="700" font-family="Inter">ЗАСВІТ! [UA]</text>
+        </svg>`;
+      }
+      if (mod.kind === 'voice') {
+        return `<svg viewBox="0 0 260 120" class="w-56 h-28">
+          <rect x="65" y="48" width="8" height="24" rx="4" fill="#3b82f6"/>
+          <rect x="85" y="34" width="8" height="52" rx="4" fill="#facc15"/>
+          <rect x="105" y="24" width="8" height="72" rx="4" fill="#3b82f6"/>
+          <rect x="125" y="38" width="8" height="44" rx="4" fill="#facc15"/>
+          <rect x="145" y="28" width="8" height="64" rx="4" fill="#3b82f6"/>
+          <rect x="165" y="42" width="8" height="36" rx="4" fill="#facc15"/>
+          <rect x="185" y="50" width="8" height="20" rx="4" fill="#3b82f6"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 260 120" class="w-56 h-28">
+        <rect x="34" y="22" width="192" height="76" rx="10" fill="rgba(0,0,0,0.45)" stroke="${c}" stroke-width="1.8"/>
+        <text x="50" y="50" fill="${c}" font-size="12" font-weight="700" font-family="Inter">FPS: 118  •  WN8: 1640</text>
+        <rect x="50" y="64" width="160" height="10" rx="5" fill="rgba(255,255,255,0.12)"/>
+        <rect x="50" y="64" width="124" height="10" rx="5" fill="${c}"/>
+        <text x="50" y="88" fill="#cbd5e1" font-size="10" font-family="Inter">OTMUA • Fair Play OK</text>
+      </svg>`;
+    }
+
+    function renderPreview(modId) {
+      const mod = MODS.find(m => m.id === modId) || MODS[0];
+      if (!mod) return;
+      const card = document.getElementById('previewCard');
+      card.classList.remove('preview-animate');
+      void card.offsetWidth;
+      card.classList.add('preview-animate');
+
+      document.getElementById('previewVisual').innerHTML = svgPreview(mod);
+      document.getElementById('previewTitle').textContent = mod.name;
+      document.getElementById('previewDesc').textContent = mod.desc;
+      document.getElementById('previewAuthor').textContent = mod.author;
+      document.getElementById('previewSize').textContent = mod.size;
+
+      const badges = [];
+      if (mod.kapelan) badges.push('<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-600/85 text-white">⚡ Вибір Капеллана</span>');
+      if (mod.beginner) badges.push('<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/85 text-black">🎯 Для новачків</span>');
+      document.getElementById('previewBadges').innerHTML = badges.join('');
+    }
+
+    // 10-SECOND VIDEO SPLASH CONTROLLER
+    function playSplash() {
+      const overlay = document.getElementById('splashOverlay');
+      const vid = document.getElementById('splashVideo');
+      const titleEl = document.getElementById('splashTitle');
+      const badge = document.getElementById('splashTimerBadge');
+
+      overlay.classList.remove('hidden-splash');
+      vid.currentTime = 0;
+      vid.play().catch(() => {});
+
+      const text = 'ORIGINAL TWISTED METAL';
+      titleEl.innerHTML = '';
+      text.split('').forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'splash-letter';
+        span.style.animationDelay = `${0.06 * idx}s`;
+        span.innerHTML = ch === ' ' ? '&nbsp;' : ch;
+        titleEl.appendChild(span);
+      });
+
+      clearInterval(splashInterval);
+      let left = 10;
+      badge.textContent = `Інтро: ${left}с`;
+      splashInterval = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          hideSplash();
+        } else {
+          badge.textContent = `Інтро: ${left}с`;
+        }
+      }, 1000);
+    }
+
+    function hideSplash() {
+      clearInterval(splashInterval);
+      const overlay = document.getElementById('splashOverlay');
+      const vid = document.getElementById('splashVideo');
+      overlay.classList.add('hidden-splash');
+      vid.pause();
+    }
+
+    document.getElementById('splashVideo').addEventListener('ended', hideSplash);
+    document.getElementById('splashSoundBtn').addEventListener('click', () => {
+      const vid = document.getElementById('splashVideo');
+      vid.muted = !vid.muted;
+      document.getElementById('splashSoundBtn').textContent = vid.muted ? '🔇 Увімкнути звук' : '🔊 Вимкнути звук';
+    });
+
+    function runMockInstall() {
+      clearInterval(installTimer);
+      const log = document.getElementById('installLog');
+      const bar = document.getElementById('progressBar');
+      const pct = document.getElementById('progressPct');
+      const task = document.getElementById('progressTask');
+      const btn = document.getElementById('startInstallBtn');
+      const chosen = MODS.filter(m => selectedIds.has(m.id));
+      if (chosen.length === 0) {
+        showToast('Оберіть хоча б один мод на кроці 3');
+        return;
+      }
+      btn.disabled = true;
+      log.innerHTML = '';
+      const steps = [
+        'Перевірка версії WoT 2.4.2.2...',
+        'Очищення старих модів (mods\\ та res_mods\\)...',
+        'Очищення кешу гри (preferences.xml збережено)...',
+        ...chosen.map(m => `Завантаження ${m.name} (${m.size}) з GitHub...`),
+        'Збереження вибору в %APPDATA%\\OTMUA_Modpack\\settings.json...',
+        '✔ Готово! Можна запускати World of Tanks.'
+      ];
+      let i = 0;
+      installTimer = setInterval(() => {
+        const msg = steps[i];
+        const div = document.createElement('div');
+        div.innerHTML = msg.startsWith('✔') ? `<span class="text-emerald-400 font-semibold">${msg}</span>` : `• ${msg}`;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        const p = Math.round(((i + 1) / steps.length) * 100);
+        bar.style.width = p + '%';
+        pct.textContent = p + '%';
+        task.textContent = msg;
+        i++;
+        if (i >= steps.length) {
+          clearInterval(installTimer);
+          btn.disabled = false;
+          document.getElementById('installHeadline').textContent = 'Встановлення завершено!';
+          showToast('✔ Модпак [OTMUA] успішно встановлено (демо)');
+        }
+      }, 360);
+    }
+
+    function initSparks() {
+      const canvas = document.getElementById('sparksCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+      const particles = Array.from({ length: 34 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: -(Math.random() * 1.0 + 0.3),
+        alpha: Math.random() * 0.6 + 0.2
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, ${110 + Math.floor(p.alpha * 90)}, 30, ${p.alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // UI Events
+    document.getElementById('skipSplashBtn').addEventListener('click', hideSplash);
+    document.getElementById('replaySplashBtn').addEventListener('click', playSplash);
+    document.getElementById('toggleBgVideoBtn').addEventListener('click', () => {
+      const bg = document.getElementById('bgVideo');
+      const btn = document.getElementById('toggleBgVideoBtn');
+      if (bg.paused) { bg.play().catch(() => {}); btn.textContent = '⏸ Фон'; }
+      else { bg.pause(); btn.textContent = '▶ Фон'; }
+    });
+    document.getElementById('checkUpdateBtn').addEventListener('click', () => {
+      document.getElementById('updateModal').classList.remove('hidden');
+      document.getElementById('updateModal').classList.add('flex');
+    });
+    document.getElementById('closeUpdateBtn').addEventListener('click', () => {
+      document.getElementById('updateModal').classList.add('hidden');
+      document.getElementById('updateModal').classList.remove('flex');
+    });
+    document.getElementById('applyUpdateBtn').addEventListener('click', () => {
+      document.getElementById('updateModal').classList.add('hidden');
+      document.getElementById('updateModal').classList.remove('flex');
+      showToast('↻ Демо: update.cmd замінить старий .exe без втрати ярлика');
+    });
+
+    document.querySelectorAll('.step-pill').forEach(b => b.addEventListener('click', () => goToStep(Number(b.dataset.step))));
+    document.getElementById('prevBtn').addEventListener('click', () => goToStep(Math.max(1, currentStep - 1)));
+    document.getElementById('nextBtn').addEventListener('click', () => goToStep(Math.min(4, currentStep + 1)));
+
+    document.getElementById('presetKapelan').addEventListener('click', () => { applyPreset('kapelan'); if (currentStep !== 3) goToStep(3); });
+    document.getElementById('presetBeginner').addEventListener('click', () => { applyPreset('beginner'); if (currentStep !== 3) goToStep(3); });
+    document.getElementById('presetClear').addEventListener('click', () => applyPreset('clear'));
+    document.getElementById('autoDetectBtn').addEventListener('click', () => {
+      document.getElementById('wotPathInput').value = 'B:\\World_of_Tanks_EU';
+      document.getElementById('pathStatus').textContent = '✔ Клієнт знайдено • Версія патчу: 2.4.2.2';
+      saveConfig();
+      showToast('✔ Папку World_of_Tanks_EU визначено');
+    });
+    document.getElementById('startInstallBtn').addEventListener('click', runMockInstall);
+
+    // Boot
+    loadManifest();
+    initSparks();
+    playSplash();
+  </script>
+</body>
+</html>

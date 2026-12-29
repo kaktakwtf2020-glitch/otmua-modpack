@@ -1,0 +1,7 @@
+{
+  "app_version": "1.0.0",
+  "wot_version": "2.4.2.2",
+  "exe_url": "https://github.com/YOUR_USER/otmua-modpack/releases/latest/download/OTMUA_Modpack.exe",
+  "manifest_url": "https://raw.githubusercontent.com/YOUR_USER/otmua-modpack/main/manifest.json",
+  "changelog": "Базова версія модпаку [OTMUA] Original Twisted Metal із 10-секундним відео-інтро та зацикленим фоном."
+}

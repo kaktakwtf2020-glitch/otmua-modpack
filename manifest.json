@@ -24,7 +24,7 @@
       "accent": "#ff6a1a",
       "kind": "reticle",
       "photo": "previews/overcross.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/overcross.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/overcross.zip",
       "desc": "Чіткий мінімалістичний снайперський та аркадний приціл без зайвого шуму. Відмінно підходить для новачків і точного вицілювання вразливих зон."
     },
     {
@@ -38,7 +38,7 @@
       "accent": "#38bdf8",
       "kind": "reticle",
       "photo": "previews/taipan.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/taipan.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/taipan.zip",
       "desc": "Інформативний приціл із кольоровою індикацією пробиття броні, таймером перезарядки та зручною дистанцією."
     },
     {
@@ -52,7 +52,7 @@
       "accent": "#fbbf24",
       "kind": "reticle",
       "photo": "previews/dispersion.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/dispersion_reticle.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/dispersion_reticle.zip",
       "desc": "Показує реальне серверне коло розкиду снарядів під час руху та повороту башти — допомагає не стріляти в молоко."
     },
     {
@@ -66,7 +66,7 @@
       "accent": "#f97316",
       "kind": "arty",
       "photo": "previews/arty_pro.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/arty_pro.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/arty_pro.zip",
       "desc": "Зручна артилерійська сітка з точним часом польоту снаряда та індикатором кута нахилу гармати."
     },
     {
@@ -80,7 +80,7 @@
       "accent": "#fb923c",
       "kind": "hud",
       "photo": "previews/hangar_clock.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/hangar_clock.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/hangar_clock.zip",
       "desc": "Акуратний годинник і дата у верхній частині ангара, щоб завжди контролювати час до кланових вилазок [OTMUA]."
     },
     {
@@ -94,7 +94,7 @@
       "accent": "#facc15",
       "kind": "hud",
       "photo": "previews/main_caliber.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/main_caliber.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/main_caliber.zip",
       "desc": "Показує в бою, скільки урону ще потрібно до «Основного калібру» та прогрес відміток на стволі."
     },
     {
@@ -108,7 +108,7 @@
       "accent": "#ff7a2e",
       "kind": "stats",
       "photo": "previews/xvm.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/xvm_otmua.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/xvm_otmua.zip",
       "desc": "Статистика гравців, WN8, розширена мінікарта та кольорові маркери засвіту («світлофор»)."
     },
     {
@@ -122,7 +122,7 @@
       "accent": "#22c55e",
       "kind": "fps",
       "photo": "previews/pmod_fps.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/pmod_fps.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/pmod_fps.zip",
       "desc": "Додатковий зум, відключення зайвої тряски та ефектів диму/вибухів для стабільного FPS."
     },
     {
@@ -136,7 +136,7 @@
       "accent": "#3b82f6",
       "kind": "voice",
       "photo": "previews/voice_ua.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/voice_ua_full.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/voice_ua_full.zip",
       "desc": "Повний український дубляж екіпажу. Скачується напряму з GitHub Releases тільки тоді, коли ви поставили галочку."
     },
     {
@@ -150,7 +150,7 @@
       "accent": "#eab308",
       "kind": "lamp",
       "photo": "previews/lamp_ua.jpg",
-      "url": "https://github.com/YOUR_USER/otmua-modpack/releases/download/mods-2.4.2.2/lamp_ua_otmua.zip",
+      "url": "https://github.com/kaktakwtf2020-glitch/otmua-modpack/releases/download/mods-2.4.2.2/lamp_ua_otmua.zip",
       "desc": "Яскрава іконка засвіту та українське голосове сповіщення (включно з попередженням про артобстріл)."
     }
   ]

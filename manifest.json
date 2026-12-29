@@ -3,8 +3,7 @@
   "pack_name": "Original Twisted Metal [OTMUA]",
   "pack_version": "1.0.0",
   "author": "x___KAPELAN___x",
-  "github_raw_base": "https://raw.githubusercontent.com/
-kaktakwtf2020-glitch/otmua-modpack/main",
+  "github_raw_base": "https://raw.githubusercontent.com/kaktakwtf2020-glitch/otmua-modpack/main",
   "categories": [
     { "id": "sights_sniper", "title": "Приціли", "icon": "🎯", "mode": "single" },
     { "id": "sights_arty", "title": "Арт-приціли", "icon": "💣", "mode": "single" },
